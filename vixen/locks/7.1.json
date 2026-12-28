@@ -3,11 +3,13 @@
   "version": "7.1",
   "target": "win64",
   "variant": "gpl",
+  "validatedExecutableSha256": "066c7256d1c5d19e305d523222fc1028f583566ba6d9076ac9e5cf78549ed2c4",
   "upstreamBuildRevision": "ffcad35d070bd4931eca7d11357d5bf17a106f5a",
   "sourceDateEpoch": 1727628424,
   "toolchain": {
-    "image": "ghcr.io/ffmpeg-builds/ffmpeg-builds/win64-gpl-7.1@sha256:74a7d27cd14852aa587eedcd56b2561641e1a8d416e9dbbf0e31ea01733b5e76",
-    "imageId": "sha256:74a7d27cd14852aa587eedcd56b2561641e1a8d416e9dbbf0e31ea01733b5e76",
+    "image": "ghcr.io/ffmpeg-builds/ffmpeg-builds/win64-gpl-7.1@sha256:9f8540ec3e30e4154f597625e27352058ee70c12a0821ea2f858f3c765d82463",
+    "imageId": "sha256:9f8540ec3e30e4154f597625e27352058ee70c12a0821ea2f858f3c765d82463",
+    "configDigest": "sha256:92cd2988e074137b4f1c71a4beb650bef2bbdbcda64222dc86c3f7fe69f55b0f",
     "crossFileSha256": "681dc5e66e954a58a76d5ce0fcf1416146bce8226837c0823ca06462a4a9fe2e",
     "compiler": "GCC 16.2.0 (crosstool-NG 1.29.0.36_fbb6372)",
     "assembler": "NASM 3.01",
@@ -21,6 +23,7 @@
       },
       "mingw-w64.tar.xz": {
         "origin": "https://git.code.sf.net/p/mingw-w64/mingw-w64.git",
+        "fetchUrl": "https://github.com/mingw-w64/mingw-w64.git",
         "revision": "41eb042358a52011b35350392130dcdc94a8ead8",
         "sha256": "76770fda6e7f7a86e07f4736159be2533ae873f01186bb9fa0cbd28cbf5d49c5",
         "licenses": ["COPYING", "mingw-w64-libraries/winpthreads/COPYING"]
@@ -33,14 +36,17 @@
       },
       "ct-ng-config": {
         "origin": "images/base-win64/ct-ng-config at the upstream build revision",
+        "repositoryPath": "images/base-win64/ct-ng-config",
         "sha256": "5b33d05a67baf633ce1d71bebdddadff7d332108b905f5973c2206bb12b6500d"
       },
       "base-win64.Dockerfile": {
         "origin": "images/base-win64/Dockerfile at the upstream build revision",
+        "repositoryPath": "images/base-win64/Dockerfile",
         "sha256": "692218f330137b128ffaba480cc24fd8fe3b53422db3c1debfbd71ecf2c615d7"
       },
       "10-mingw.sh": {
         "origin": "scripts.d/10-mingw.sh at the upstream build revision",
+        "repositoryPath": "scripts.d/10-mingw.sh",
         "sha256": "c37fdc60591a815e15e8f2d645099dec504d66a1a7a849b02001ca20a496ae4d"
       },
       "toolchain-packages.txt": {
@@ -58,6 +64,7 @@
     },
     "dav1d": {
       "origin": "https://code.videolan.org/videolan/dav1d.git",
+      "fetchUrl": "https://github.com/videolan/dav1d.git",
       "revision": "6c7bee685677fd997a431302be4fea8ea4017606",
       "sha256": "d80288763f8693e3ee21fd491dc479b1f35a7f91e007e1e9b8a49610c3aace0b",
       "licenses": ["COPYING"]

@@ -52,8 +52,11 @@ def read_lock(path, version=None):
         if (not re.fullmatch(r"[0-9a-f]{40}", component["revision"])
                 or not re.fullmatch(r"[0-9a-f]{64}", component["sha256"])):
             raise ValueError("a component has an invalid revision or SHA-256")
-    if not re.fullmatch(r"sha256:[0-9a-f]{64}", lock["toolchain"]["imageId"]):
-        raise ValueError("toolchain must be an immutable Docker image ID")
+    toolchain = lock["toolchain"]
+    if (not all(re.fullmatch(r"sha256:[0-9a-f]{64}", toolchain[key])
+                for key in ("imageId", "configDigest"))
+            or not toolchain["image"].endswith("@" + toolchain["imageId"])):
+        raise ValueError("toolchain must pin a Docker manifest and config digest")
     for name, record in lock["toolchain"]["support"].items():
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name) or name == "cross.meson":
             raise ValueError(f"invalid toolchain support path: {name}")
@@ -119,20 +122,25 @@ def verify_inputs(root, lock):
 
 def build_binary(package, output, lock):
     verify_inputs(package, lock)
-    image_id = lock["toolchain"]["imageId"]
-    actual = capture("docker", "image", "inspect", "--format", "{{.Id}}", image_id)
-    if actual != image_id:
-        raise ValueError(f"incorrect local toolchain image: {actual}")
+    toolchain = lock["toolchain"]
+    image = toolchain["image"]
+    info = json.loads(capture("docker", "image", "inspect", "--format", "{{json .}}", image))
+    # Classic and containerd image stores expose the config or manifest digest.
+    if (image not in (info.get("RepoDigests") or [])
+            or info["Id"] not in {toolchain["imageId"], toolchain["configDigest"]}
+            or (info["Os"], info["Architecture"]) != ("linux", "amd64")):
+        raise ValueError(f"incorrect local toolchain image: {info['Id']}")
     if output.exists():
         raise ValueError(f"use a fresh output directory: {output}")
     with TemporaryDirectory(prefix="vixen-build-") as temp:
         work = Path(temp)
         run("docker", "run", "--rm", "--pull=never", "--network=none",
-            "--read-only", "--user", f"{os.getuid()}:{os.getgid()}",
+            "--user", "0:0", "--env", f"VIXEN_BUILD_UID={os.getuid()}",
+            "--env", f"VIXEN_BUILD_GID={os.getgid()}",
             "--tmpfs", "/tmp:exec,mode=1777", "--tmpfs", "/opt/ffbuild:exec,mode=1777",
             "--env", f"SOURCE_DATE_EPOCH={lock['sourceDateEpoch']}",
             "--volume", f"{package}:/package:ro", "--volume", f"{work}:/work",
-            image_id, "bash", "/package/container-build.sh", *lock["configure"])
+            image, "bash", "/package/container-build.sh", *lock["configure"])
         output.mkdir(parents=True)
         shutil.copy2(work / "ffmpeg.exe", output / "ffmpeg.exe")
         shutil.copytree(work / "evidence", output / "evidence")
@@ -151,7 +159,7 @@ def copy_licenses(archive_path, license_paths, destination, prefix):
 
 def stage_package(package, inputs, lock_path, lock):
     verify_inputs(inputs, lock)
-    for name in ("build_package.py", "container-build.sh", "rebuild.sh", "verify-inventory.sh"):
+    for name in ("build_package.py", "container-build.sh", "provision_inputs.py", "rebuild.sh", "verify-inventory.sh"):
         shutil.copy2(RECIPE / name, package / name)
     shutil.copy2(RECIPE / "README.md", package / "README-rebuild.md")
     shutil.copy2(lock_path, package / "build.lock.json")
@@ -209,6 +217,9 @@ def package_release(version, inputs, output):
                                   "--extra-ldexeflags=-Wl,-Map,/work/evidence/ffmpeg.map"],
                               "sourceDateEpoch": lock["sourceDateEpoch"]},
             "toolchain": lock["toolchain"],
+            "runner": {"os": os.environ.get("RUNNER_OS"), "arch": os.environ.get("RUNNER_ARCH"),
+                       "image": os.environ.get("ImageOS"), "imageVersion": os.environ.get("ImageVersion")},
+            "patches": [],
             "inputs": [{"name": name, "path": f"sources/{name}.tar.xz", **source}
                        for name, source in lock["sources"].items()],
             "outputs": [{"path": path.name, "bytes": path.stat().st_size, "sha256": digest(path)}
