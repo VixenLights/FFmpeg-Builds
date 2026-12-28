@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "version": "9.1",
+  "target": "win64",
+  "variant": "gpl",
+  "validatedExecutableSha256": "1e7e2e948977083fae520edce1c712923e421e92c7934cf98b2465cd044e54eb",
+  "upstreamBuildRevision": "ffcad35d070bd4931eca7d11357d5bf17a106f5a",
+  "sourceDateEpoch": 1795114060,
+  "toolchain": {
+    "image": "ghcr.io/ffmpeg-builds/ffmpeg-builds/win64-gpl-7.1@sha256:9f8540ec3e30e4154f597625e27352058ee70c12a0821ea2f858f3c765d82463",
+    "imageId": "sha256:9f8540ec3e30e4154f597625e27352058ee70c12a0821ea2f858f3c765d82463",
+    "configDigest": "sha256:92cd2988e074137b4f1c71a4beb650bef2bbdbcda64222dc86c3f7fe69f55b0f",
+    "crossFileSha256": "681dc5e66e954a58a76d5ce0fcf1416146bce8226837c0823ca06462a4a9fe2e",
+    "compiler": "GCC 16.2.0 (crosstool-NG 1.29.0.36_fbb6372)",
+    "assembler": "NASM 3.01",
+    "crosstoolRevision": "fbb6372",
+    "support": {
+      "gcc-16.2.0.tar.xz": {
+        "origin": "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz",
+        "version": "16.2.0",
+        "sha256": "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e",
+        "licenses": ["gcc-16.2.0/COPYING3", "gcc-16.2.0/COPYING.RUNTIME"]
+      },
+      "mingw-w64.tar.xz": {
+        "origin": "https://git.code.sf.net/p/mingw-w64/mingw-w64.git",
+        "fetchUrl": "https://github.com/mingw-w64/mingw-w64.git",
+        "revision": "41eb042358a52011b35350392130dcdc94a8ead8",
+        "sha256": "76770fda6e7f7a86e07f4736159be2533ae873f01186bb9fa0cbd28cbf5d49c5",
+        "licenses": ["COPYING", "mingw-w64-libraries/winpthreads/COPYING"]
+      },
+      "crosstool-ng-fbb6372.tar.gz": {
+        "origin": "https://codeload.github.com/crosstool-ng/crosstool-ng/tar.gz/fbb6372",
+        "revision": "fbb6372",
+        "sha256": "d0a4571fbc8e39af8cdfa3fd5b8193e9616f67dd89e7f7418113a84cdf332750",
+        "licenses": ["crosstool-ng-fbb6372/COPYING"]
+      },
+      "ct-ng-config": {
+        "origin": "images/base-win64/ct-ng-config at the upstream build revision",
+        "repositoryPath": "images/base-win64/ct-ng-config",
+        "sha256": "5b33d05a67baf633ce1d71bebdddadff7d332108b905f5973c2206bb12b6500d"
+      },
+      "base-win64.Dockerfile": {
+        "origin": "images/base-win64/Dockerfile at the upstream build revision",
+        "repositoryPath": "images/base-win64/Dockerfile",
+        "sha256": "692218f330137b128ffaba480cc24fd8fe3b53422db3c1debfbd71ecf2c615d7"
+      },
+      "10-mingw.sh": {
+        "origin": "scripts.d/10-mingw.sh at the upstream build revision",
+        "repositoryPath": "scripts.d/10-mingw.sh",
+        "sha256": "c37fdc60591a815e15e8f2d645099dec504d66a1a7a849b02001ca20a496ae4d"
+      },
+      "toolchain-packages.txt": {
+        "origin": "Package and build tool inventory observed in the pinned Docker image",
+        "sha256": "be8f419eca6d1f9326c486d66e66482c8430547eb0486a216791390dca71200a"
+      }
+    }
+  },
+  "sources": {
+    "ffmpeg": {
+      "origin": "https://github.com/FFmpeg/FFmpeg.git",
+      "revision": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+      "sha256": "5721d5572a0e68ffd4b519eb3079879cc3f9197e90fcf3c24bc688236232cf49",
+      "licenses": ["COPYING.GPLv3", "COPYING.GPLv2", "COPYING.LGPLv2.1", "COPYING.LGPLv3", "LICENSE.md"]
+    },
+    "dav1d": {
+      "origin": "https://code.videolan.org/videolan/dav1d.git",
+      "fetchUrl": "https://github.com/videolan/dav1d.git",
+      "revision": "6c7bee685677fd997a431302be4fea8ea4017606",
+      "sha256": "d80288763f8693e3ee21fd491dc479b1f35a7f91e007e1e9b8a49610c3aace0b",
+      "licenses": ["COPYING"]
+    },
+    "zlib": {
+      "origin": "https://github.com/madler/zlib.git",
+      "revision": "99623ef7097352da7993ba614161fd6a311e046e",
+      "sha256": "51183b240f7e642006e1fc1dc78e3fb5c8fac052bdf5454ee505c5c0593212e3",
+      "licenses": ["LICENSE", "zlib.h"]
+    }
+  },
+  "configure": [
+    "--arch=x86_64", "--target-os=mingw32", "--cross-prefix=x86_64-w64-mingw32-",
+    "--enable-cross-compile", "--pkg-config=pkg-config", "--pkg-config-flags=--static",
+    "--extra-libs=-pthread", "--disable-autodetect", "--enable-static", "--disable-shared",
+    "--enable-gpl", "--enable-version3", "--enable-zlib", "--enable-libdav1d", "--disable-debug",
+    "--disable-doc", "--disable-ffplay", "--disable-ffprobe", "--disable-avdevice",
+    "--disable-network", "--extra-version=vixen"
+  ]
+}
