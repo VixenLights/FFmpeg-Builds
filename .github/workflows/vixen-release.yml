@@ -3,6 +3,7 @@ name: Vixen FFmpeg release
 on:
   push:
     tags: ['vixen-ffmpeg-*']
+  workflow_dispatch:
 
 permissions: {}
 concurrency:
