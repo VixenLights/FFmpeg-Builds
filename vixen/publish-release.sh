@@ -34,7 +34,19 @@ Build run: $GITHUB_SERVER_URL/$repo/actions/runs/$GITHUB_RUN_ID
 EOF
     gh release create "$tag" --draft --verify-tag --repo "$repo" \
         --title "Vixen FFmpeg $VIXEN_FFMPEG_VERSION (Windows x64)" --notes-file "$scratch/notes.md"
-    release=$(release_json)
+    # Drafts can take a few seconds to appear in the release list.
+    for delay in 1 2 4 8 16; do
+        release=$(release_json)
+        [[ "$release" == null ]] || break
+        sleep "$delay"
+    done
+    if [[ "$release" == null ]]; then
+        release=$(release_json)
+    fi
+    if [[ "$release" == null ]]; then
+        echo "Draft release $tag is not visible yet; rerun the publish job" >&2
+        exit 1
+    fi
 fi
 release_id=$(jq -er '.id' <<< "$release")
 draft=$(jq -r '.draft' <<< "$release")
